@@ -42,7 +42,7 @@ public static class RegisterEndpoint
                     result
                 );
             }
-            catch (InvalidOperationException ex)
+            catch (EmailAlreadyRegisteredException ex)
             {
                 return Results.Conflict(new
                 {
