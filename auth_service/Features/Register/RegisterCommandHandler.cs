@@ -26,7 +26,7 @@ public class RegisterCommandHandler
         var emailExists = await _context.Users.AnyAsync(x => x.Email == email, cancellationToken);
 
         if (emailExists)
-            throw new InvalidOperationException("Email is already registered.");
+            throw new EmailAlreadyRegisteredException(email);
 
         var user = new User(
             request.FullName.Trim(),
@@ -40,7 +40,19 @@ public class RegisterCommandHandler
 
         _context.Users.Add(user);
 
-        await _context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // Another request may have registered the same email between the check above
+            // and this save (the unique index on Email rejected it).
+            if (await _context.Users.AsNoTracking().AnyAsync(x => x.Email == email, cancellationToken))
+                throw new EmailAlreadyRegisteredException(email);
+
+            throw;
+        }
 
         return new RegisterResponse(
             user.Id,

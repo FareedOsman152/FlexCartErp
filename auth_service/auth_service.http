@@ -1,6 +1,12 @@
 @auth_service_HostAddress = http://localhost:5292
 
-GET {{auth_service_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{auth_service_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Test User",
+  "email": "test@example.com",
+  "password": "Password123"
+}
 
 ###
